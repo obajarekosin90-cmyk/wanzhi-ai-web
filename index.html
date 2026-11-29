@@ -3,6 +3,102 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>万知 AI - 全球百科知识助手</title>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f6fb;
+      color: #20243a;
+    }
+    header {
+      padding: 28px 16px;
+      background: #5146e5;
+      color: white;
+      text-align: center;
+    }
+    header h1 { margin: 0; font-size: 28px; }
+    header p { margin-bottom: 0; }
+    main {
+      max-width: 650px;
+      margin: 35px auto;
+      padding: 20px;
+    }
+    .panel {
+      background: white;
+      padding: 22px;
+      border-radius: 18px;
+      box-shadow: 0 5px 20px #0000000c;
+    }
+    textarea {
+      width: 100%;
+      height: 110px;
+      padding: 14px;
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      font-size: 16px;
+      resize: vertical;
+    }
+    button {
+      width: 100%;
+      margin-top: 14px;
+      padding: 14px;
+      border: 0;
+      border-radius: 12px;
+      background: #5146e5;
+      color: white;
+      font-size: 17px;
+    }
+    button:disabled {
+      opacity: 0.6;
+    }
+    #answer {
+      margin-top: 20px;
+      padding: 15px;
+      background: #f4f6fb;
+      border-radius: 12px;
+      min-height: 55px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      line-height: 1.7;
+    }
+    .verify {
+      margin-top: 16px;
+      display: flex;
+      justify-content: center;
+    }
+    footer {
+      text-align: center;
+      color: #888;
+      padding: 20px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>万知 AI</h1>
+    <p>探索知识，发现世界</p>
+  </header>
+
+  <main>
+    <div class="panel">
+      <h2>智能百科助手</h2>
+      <p>有什么问题？尽管问我。</p>
+
+      <textarea id="question" maxlength="1000"
+        placeholder="请输入你想了解的问题……"></textarea>
+
+      <div class="verify">
+        <div class="cf-turnstile"
+          data-sitekey="
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
       <title>万知 AI - 全球百科知识助手</title>
         <style>
@@ -106,4 +202,95 @@
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     </script>
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     </body>
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     </html>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    "
+          data-callback="onVerify"
+          data-expired-callback="onVerifyExpired"
+          data-error-callback="onVerifyExpired">
+        </div>
+      </div>
+
+      <button id="askButton" onclick="askAI()">开始提问</button>
+
+      <div id="answer">你好！我是万知 AI，准备好回答你的问题了。</div>
+    </div>
+  </main>
+
+  <footer>万知 AI · 全球百科知识助手</footer>
+
+  <script>
+    https://wanzhi-ai-proxy-mvdyupcjvw.cn-beijing.fcapp.run
+    const PROXY_URL = "https://wanzhi-ai-proxy-mvdyupcjvw.cn-beijing.fcapp.run";
+
+    let turnstileToken = "";
+
+    function onVerify(token) {
+      turnstileToken = token;
+    }
+
+    function onVerifyExpired() {
+      turnstileToken = "";
+    }
+
+    async function askAI() {
+      const question = document.getElementById("question").value.trim();
+      const answer = document.getElementById("answer");
+      const button = document.getElementById("askButton");
+
+      if (!question) {
+        answer.textContent = "请先输入问题。";
+        return;
+      }
+
+      if (!turnstileToken) {
+        answer.textContent = "请先完成人机验证。";
+        return;
+      }
+
+      if (
+        PROXY_URL.startsWith("在这里") ||
+        !PROXY_URL.startsWith("https://")
+      ) {
+        answer.textContent = "代理地址尚未正确配置。";
+        return;
+      }
+
+      button.disabled = true;
+      answer.textContent = "正在思考，请稍候……";
+
+      try {
+        const response = await fetch(
+          PROXY_URL.replace(/\/+$/, "") + "/chat",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              question: question,
+              cfTurnstileToken: turnstileToken
+            })
+          }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+          throw new Error(data.error || "请求失败");
+        }
+
+        answer.textContent = data.answer || "AI暂时没有返回答案。";
+
+      } catch (error) {
+        answer.textContent = "连接失败：" + error.message;
+      } finally {
+        button.disabled = false;
+        turnstileToken = "";
+
+        if (window.turnstile) {
+          window.turnstile.reset();
+        }
+      }
+    }
+  </script>
+</body>
+</html>
