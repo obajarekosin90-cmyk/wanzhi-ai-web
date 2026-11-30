@@ -1,594 +1,276 @@
+
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>万知 AI - 全球百科知识助手</title>
-
-  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
-
-  <style>
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: Arial, "Microsoft YaHei", sans-serif;
-      background: #f5f6fa;
-      color: #20243a;
-    }
-
-    header {
-      background: linear-gradient(135deg, #5146e5, #7867f5);
-      color: white;
-      padding: 22px 16px;
-      text-align: center;
-      box-shadow: 0 3px 15px #5146e533;
-    }
-
-    header h1 {
-      margin: 0;
-      font-size: 27px;
-    }
-
-    header p {
-      margin: 8px 0 0;
-      font-size: 14px;
-      opacity: .9;
-    }
-
-    main {
-      max-width: 850px;
-      margin: 22px auto;
-      padding: 0 12px;
-    }
-
-    .panel {
-      background: white;
-      border-radius: 18px;
-      overflow: hidden;
-      box-shadow: 0 5px 25px #0000000c;
-    }
-
-    .toolbar {
-      padding: 17px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid #eee;
-      gap: 10px;
-    }
-
-    .toolbar h2 {
-      margin: 0;
-      font-size: 18px;
-    }
-
-    .clear-button {
-      border: 0;
-      background: #f0efff;
-      color: #5146e5;
-      padding: 9px 12px;
-      border-radius: 9px;
-      font-size: 13px;
-      cursor: pointer;
-    }
-
-    #history {
-      padding: 18px 14px;
-      min-height: 280px;
-      max-height: 58vh;
-      overflow-y: auto;
-      scroll-behavior: smooth;
-    }
-
-    .welcome {
-      text-align: center;
-      padding: 35px 10px;
-      color: #777;
-      line-height: 1.8;
-    }
-
-    .welcome-icon {
-      font-size: 42px;
-      margin-bottom: 10px;
-    }
-
-    .message-row {
-      display: flex;
-      align-items: flex-start;
-      gap: 9px;
-      margin: 17px 0;
-    }
-
-    .message-row.user-row {
-      flex-direction: row-reverse;
-    }
-
-    .avatar {
-      width: 35px;
-      height: 35px;
-      flex: 0 0 35px;
-      border-radius: 50%;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      font-size: 18px;
-      background: #eeeaff;
-    }
-
-    .user-row .avatar {
-      background: #5146e5;
-      color: white;
-    }
-
-    .message-content {
-      max-width: 82%;
-      min-width: 0;
-    }
-
-    .message-label {
-      font-size: 12px;
-      color: #888;
-      margin: 2px 0 6px;
-    }
-
-    .user-row .message-label {
-      text-align: right;
-    }
-
-    .bubble {
-      padding: 12px 15px;
-      border-radius: 14px;
-      line-height: 1.75;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-      font-size: 15px;
-    }
-
-    .assistant-row .bubble {
-      background: #f1f2f8;
-      border-top-left-radius: 4px;
-    }
-
-    .user-row .bubble {
-      background: #5146e5;
-      color: white;
-      border-top-right-radius: 4px;
-    }
-
-    .copy-button {
-      margin-top: 6px;
-      padding: 5px 9px;
-      border: 0;
-      border-radius: 7px;
-      background: #f0efff;
-      color: #5146e5;
-      font-size: 12px;
-      cursor: pointer;
-    }
-
-    .thinking {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      padding: 14px;
-      color: #777;
-      font-size: 13px;
-    }
-
-    .thinking span {
-      width: 7px;
-      height: 7px;
-      background: #8176ec;
-      border-radius: 50%;
-      animation: blink 1s infinite alternate;
-    }
-
-    .thinking span:nth-child(2) {
-      animation-delay: .2s;
-    }
-
-    .thinking span:nth-child(3) {
-      animation-delay: .4s;
-    }
-
-    @keyframes blink {
-      from {
-        opacity: .3;
-        transform: translateY(0);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(-4px);
-      }
-    }
-
-    .input-area {
-      padding: 16px;
-      border-top: 1px solid #eee;
-      background: #fff;
-    }
-
-    textarea {
-      width: 100%;
-      min-height: 85px;
-      max-height: 180px;
-      padding: 13px;
-      border: 1px solid #ddd;
-      border-radius: 12px;
-      font-size: 16px;
-      resize: vertical;
-      outline: none;
-      font-family: inherit;
-    }
-
-    textarea:focus {
-      border-color: #8176ec;
-      box-shadow: 0 0 0 3px #8176ec18;
-    }
-
-    .verify {
-      display: flex;
-      justify-content: center;
-      margin-top: 13px;
-      overflow: hidden;
-    }
-
-    .send-button {
-      width: 100%;
-      margin-top: 13px;
-      padding: 14px;
-      border: 0;
-      border-radius: 11px;
-      background: linear-gradient(135deg, #5146e5, #7867f5);
-      color: white;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    button:disabled {
-      opacity: .55;
-      cursor: not-allowed;
-    }
-
-    .tip {
-      text-align: center;
-      color: #999;
-      font-size: 12px;
-      margin: 12px 0 0;
-    }
-
-    footer {
-      text-align: center;
-      color: #999;
-      padding: 20px;
-      font-size: 12px;
-    }
-
-    @media (max-width: 480px) {
-      header h1 { font-size: 24px; }
-      main { margin: 12px auto; }
-      #history {
-        max-height: 55vh;
-        padding: 12px 9px;
-      }
-      .message-content { max-width: 86%; }
-      .input-area { padding: 12px; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>万知 AI - 全球百科知识助手</title>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,"Microsoft YaHei",sans-serif;background:#f5f6fa;color:#20243a}
+header{background:linear-gradient(135deg,#5146e5,#7867f5);color:white;padding:22px 16px;text-align:center;box-shadow:0 3px 15px #5146e533}
+header h1{margin:0;font-size:27px}
+header p{margin:8px 0 0;font-size:14px;opacity:.9}
+main{max-width:850px;margin:22px auto;padding:0 12px}
+.panel{background:white;border-radius:18px;overflow:hidden;box-shadow:0 5px 25px #0000000c}
+.toolbar{padding:17px 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #eee;gap:10px}
+.toolbar h2{margin:0;font-size:18px}
+.clear-button{border:0;background:#f0efff;color:#5146e5;padding:9px 12px;border-radius:9px;font-size:13px;cursor:pointer}
+#history{padding:18px 14px;min-height:280px;max-height:58vh;overflow-y:auto;scroll-behavior:smooth}
+.welcome{text-align:center;padding:35px 10px;color:#777;line-height:1.8}
+.welcome-icon{font-size:42px;margin-bottom:10px}
+.message-row{display:flex;align-items:flex-start;gap:9px;margin:17px 0}
+.message-row.user-row{flex-direction:row-reverse}
+.avatar{width:35px;height:35px;flex:0 0 35px;border-radius:50%;display:flex;justify-content:center;align-items:center;font-size:18px;background:#eeeaff}
+.user-row .avatar{background:#5146e5;color:white}
+.message-content{max-width:82%;min-width:0}
+.message-label{font-size:12px;color:#888;margin:2px 0 6px}
+.user-row .message-label{text-align:right}
+.bubble{padding:12px 15px;border-radius:14px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.assistant-row .bubble{background:#f1f2f8;border-top-left-radius:4px}
+.user-row .bubble{background:#5146e5;color:white;border-top-right-radius:4px}
+.copy-button{margin-top:6px;padding:5px 9px;border:0;border-radius:7px;background:#f0efff;color:#5146e5;font-size:12px;cursor:pointer}
+.thinking{display:flex;align-items:center;gap:5px;padding:14px;color:#777;font-size:13px}
+.thinking span{width:7px;height:7px;background:#8176ec;border-radius:50%;animation:blink 1s infinite alternate}
+.thinking span:nth-child(2){animation-delay:.2s}
+.thinking span:nth-child(3){animation-delay:.4s}
+@keyframes blink{from{opacity:.3;transform:translateY(0)}to{opacity:1;transform:translateY(-4px)}}
+.input-area{padding:16px;border-top:1px solid #eee;background:#fff}
+textarea{width:100%;min-height:85px;max-height:180px;padding:13px;border:1px solid #ddd;border-radius:12px;font-size:16px;resize:vertical;outline:none;font-family:inherit}
+textarea:focus{border-color:#8176ec;box-shadow:0 0 0 3px #8176ec18}
+.verify{display:flex;justify-content:center;margin-top:13px;overflow:hidden}
+.send-button{width:100%;margin-top:13px;padding:14px;border:0;border-radius:11px;background:linear-gradient(135deg,#5146e5,#7867f5);color:white;font-size:16px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+.tip{text-align:center;color:#999;font-size:12px;margin:12px 0 0}
+footer{text-align:center;color:#999;padding:20px;font-size:12px}
+@media(max-width:480px){
+header h1{font-size:24px}
+main{margin:12px auto}
+#history{max-height:55vh;padding:12px 9px}
+.message-content{max-width:86%}
+.input-area{padding:12px}
+}
+</style>
 </head>
-
 <body>
-  <header>
-    <h1>万知 AI</h1>
-    <p>探索知识，发现世界</p>
-  </header>
-
-  <main>
-    <div class="panel">
-      <div class="toolbar">
-        <h2>智能百科助手</h2>
-        <button class="clear-button" onclick="clearHistory()">
-          清空记录
-        </button>
-      </div>
-
-      <div id="history"></div>
-
-      <div class="input-area">
-        <textarea
-          id="question"
-          maxlength="1000"
-          placeholder="请输入你想了解的问题……"
-        ></textarea>
-
-        <div class="verify">
-          <div
-            class="cf-turnstile"
-            data-sitekey="0x4AAAAAAGYP-Xj-KyWZJ-S9"
-            data-callback="onVerify"
-            data-expired-callback="onVerifyExpired"
-            data-error-callback="onVerifyExpired">
-          </div>
-        </div>
-
-        <button
-          id="askButton"
-          class="send-button"
-          onclick="askAI()">
-          发送问题
-        </button>
-
-        <p class="tip">
-          聊天记录保存在当前手机浏览器中
-        </p>
-      </div>
-    </div>
-  </main>
-
-  <footer>万知 AI · 全球百科知识助手</footer>
-
-  <script>
-    const PROXY_URL =
-      "https://wanzhi-ai-proxy-mvdyupcjvw.cn-beijing.fcapp.run";
-
-    const STORAGE_KEY = "wanzhi_ai_chat_history_v1";
-
-    let turnstileToken = "";
-    let messages = [];
-
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-
-      if (saved) {
-        const parsed = JSON.parse(saved);
-
-        if (Array.isArray(parsed)) {
-          messages = parsed.filter(item =>
-            item &&
-            ["user", "assistant"].includes(item.role) &&
-            typeof item.content === "string"
-          ).slice(-40);
-        }
-      }
-    } catch (error) {
-      messages = [];
-    }
-
-    function saveHistory() {
-      try {
-        localStorage.setItem(
-          STORAGE_KEY,
-          JSON.stringify(messages)
-        );
-      } catch (error) {
-        console.error("聊天记录保存失败:", error);
-      }
-    }
-
-    function addMessage(role, content) {
-      const history = document.getElementById("history");
-
-      const row = document.createElement("div");
-      row.className = "message-row " +
-        (role === "user" ? "user-row" : "assistant-row");
-
-      const avatar = document.createElement("div");
-      avatar.className = "avatar";
-      avatar.textContent = role === "user" ? "👤" : "🤖";
-
-      const wrapper = document.createElement("div");
-      wrapper.className = "message-content";
-
-      const label = document.createElement("div");
-      label.className = "message-label";
-      label.textContent = role === "user" ? "你" : "万知 AI";
-
-      const bubble = document.createElement("div");
-      bubble.className = "bubble";
-      bubble.textContent = content;
-
-      wrapper.appendChild(label);
-      wrapper.appendChild(bubble);
-
-      if (role === "assistant") {
-        const copy = document.createElement("button");
-        copy.className = "copy-button";
-        copy.textContent = "复制回答";
-
-        copy.onclick = async () => {
-          try {
-            await navigator.clipboard.writeText(content);
-            copy.textContent = "已复制";
-          } catch (error) {
-            copy.textContent = "复制失败";
-          }
-        };
-
-        wrapper.appendChild(copy);
-      }
-
-      row.appendChild(avatar);
-      row.appendChild(wrapper);
-      history.appendChild(row);
-    }
-
-    function renderHistory() {
-      const history = document.getElementById("history");
-      history.innerHTML = "";
-
-      if (messages.length === 0) {
-        const welcome = document.createElement("div");
-        welcome.className = "welcome";
-
-        const icon = document.createElement("div");
-        icon.className = "welcome-icon";
-        icon.textContent = "🌍";
-
-        const title = document.createElement("strong");
-        title.textContent = "你好！我是万知 AI";
-
-        const description = document.createElement("div");
-        description.textContent =
-          "探索科学、历史、地理、文化与科技知识。";
-
-        welcome.appendChild(icon);
-        welcome.appendChild(title);
-        welcome.appendChild(description);
-        history.appendChild(welcome);
-        return;
-      }
-
-      messages.forEach(item => {
-        addMessage(item.role, item.content);
-      });
-
-      history.scrollTop = history.scrollHeight;
-    }
-
-    function onVerify(token) {
-      turnstileToken = token;
-    }
-
-    function onVerifyExpired() {
-      turnstileToken = "";
-    }
-
-    function clearHistory() {
-      if (!confirm("确定要清空全部聊天记录吗？")) {
-        return;
-      }
-
-      messages = [];
-      saveHistory();
-      renderHistory();
-    }
-
-    function showThinking() {
-      const history = document.getElementById("history");
-
-      const row = document.createElement("div");
-      row.id = "thinking";
-      row.className = "message-row assistant-row";
-
-      const avatar = document.createElement("div");
-      avatar.className = "avatar";
-      avatar.textContent = "🤖";
-
-      const content = document.createElement("div");
-      content.className = "thinking";
-      content.appendChild(
-        document.createTextNode("万知 AI 正在思考")
-      );
-
-      for (let i = 0; i < 3; i++) {
-        const dot = document.createElement("span");
-        content.appendChild(dot);
-      }
-
-      row.appendChild(avatar);
-      row.appendChild(content);
-      history.appendChild(row);
-
-      history.scrollTop = history.scrollHeight;
-    }
-
-    async function askAI() {
-      const question =
-        document.getElementById("question").value.trim();
-
-      const answerButton =
-        document.getElementById("askButton");
-
-      if (!question) {
-        alert("请先输入问题。");
-        return;
-      }
-
-      if (!turnstileToken) {
-        alert("请先完成人机验证。");
-        return;
-      }
-
-      answerButton.disabled = true;
-      answerButton.textContent = "正在思考……";
-
-      showThinking();
-
-      try {
-        const response = await fetch(
-          PROXY_URL.replace(/\/+$/, "") + "/chat",
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-              question: question,
-              messages: messages.slice(-20),
-              cfTurnstileToken: turnstileToken
-            })
-          }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok || !data.success) {
-          throw new Error(data.error || "请求失败");
-        }
-
-        messages.push(
-          {
-            role: "user",
-            content: question
-          },
-          {
-            role: "assistant",
-            content: data.answer || "AI 暂时没有返回答案。"
-          }
-        );
-
-        messages = messages.slice(-40);
-
-        saveHistory();
-        renderHistory();
-
-        document.getElementById("question").value = "";
-
-      } catch (error) {
-        alert("连接失败：" + error.message);
-
-      } finally {
-        const thinking =
-          document.getElementById("thinking");
-
-        if (thinking) {
-          thinking.remove();
-        }
-
-        answerButton.disabled = false;
-        answerButton.textContent = "发送问题";
-
-        turnstileToken = "";
-
-        if (window.turnstile) {
-          window.turnstile.reset();
-        }
-      }
-    }
-
-    document.getElementById("question").addEventListener(
-      "keydown",
-      event => {
-        if (event.key === "Enter" && !event.shiftKey) {
-          event.preventDefault();
-          askAI();
-        }
-      }
-    );
-
-    renderHistory();
-  </script>
+<header>
+<h1>万知 AI</h1>
+<p>探索知识，发现世界</p>
+</header>
+<main>
+<div class="panel">
+<div class="toolbar">
+<h2>智能百科助手</h2>
+<button class="clear-button" onclick="clearHistory()">清空记录</button>
+</div>
+<div id="history"></div>
+<div class="input-area">
+<textarea id="question" maxlength="1000" placeholder="请输入你想了解的问题……"></textarea>
+<div class="verify">
+<div class="cf-turnstile"
+data-sitekey="0x4AAAAAAGYP-Xj-KyWZJ-S9"
+data-callback="onVerify"
+data-expired-callback="onVerifyExpired"
+data-error-callback="onVerifyExpired">
+</div>
+</div>
+<button id="askButton" class="send-button" onclick="askAI()">发送问题</button>
+<p class="tip">聊天记录保存在当前手机浏览器中</p>
+</div>
+</div>
+</main>
+<footer>万知 AI · 全球百科知识助手</footer>
+<script>
+const PROXY_URL="https://wanzhi-ai-proxy-mvdyupcjvw.cn-beijing.fcapp.run";
+const STORAGE_KEY="wanzhi_ai_chat_history_v1";
+let turnstileToken="";
+let messages=[];
+
+try{
+const saved=localStorage.getItem(STORAGE_KEY);
+if(saved){
+const parsed=JSON.parse(saved);
+if(Array.isArray(parsed)){
+messages=parsed.filter(item=>item&&["user","assistant"].includes(item.role)&&typeof item.content==="string").slice(-40);
+}
+}
+}catch(error){messages=[];}
+
+function saveHistory(){
+try{
+localStorage.setItem(STORAGE_KEY,JSON.stringify(messages));
+}catch(error){console.error("聊天记录保存失败:",error);}
+}
+
+function addMessage(role,content){
+const history=document.getElementById("history");
+const row=document.createElement("div");
+row.className="message-row "+(role==="user"?"user-row":"assistant-row");
+
+const avatar=document.createElement("div");
+avatar.className="avatar";
+avatar.textContent=role==="user"?"👤":"🤖";
+
+const wrapper=document.createElement("div");
+wrapper.className="message-content";
+
+const label=document.createElement("div");
+label.className="message-label";
+label.textContent=role==="user"?"你":"万知 AI";
+
+const bubble=document.createElement("div");
+bubble.className="bubble";
+bubble.textContent=content;
+
+wrapper.appendChild(label);
+wrapper.appendChild(bubble);
+
+if(role==="assistant"){
+const copy=document.createElement("button");
+copy.className="copy-button";
+copy.textContent="复制回答";
+copy.onclick=async()=>{
+try{
+await navigator.clipboard.writeText(content);
+copy.textContent="已复制";
+}catch(error){
+copy.textContent="复制失败";
+}
+};
+wrapper.appendChild(copy);
+}
+
+row.appendChild(avatar);
+row.appendChild(wrapper);
+history.appendChild(row);
+}
+
+function renderHistory(){
+const history=document.getElementById("history");
+history.innerHTML="";
+if(messages.length===0){
+const welcome=document.createElement("div");
+welcome.className="welcome";
+const icon=document.createElement("div");
+icon.className="welcome-icon";
+icon.textContent="🌍";
+const title=document.createElement("strong");
+title.textContent="你好！我是万知 AI";
+const description=document.createElement("div");
+description.textContent="探索科学、历史、地理、文化与科技知识。";
+welcome.appendChild(icon);
+welcome.appendChild(title);
+welcome.appendChild(description);
+history.appendChild(welcome);
+return;
+}
+messages.forEach(item=>addMessage(item.role,item.content));
+history.scrollTop=history.scrollHeight;
+}
+
+function onVerify(token){turnstileToken=token;}
+function onVerifyExpired(){turnstileToken="";}
+
+function clearHistory(){
+if(!confirm("确定要清空全部聊天记录吗？"))return;
+messages=[];
+saveHistory();
+renderHistory();
+}
+
+function showThinking(){
+const history=document.getElementById("history");
+const row=document.createElement("div");
+row.id="thinking";
+row.className="message-row assistant-row";
+
+const avatar=document.createElement("div");
+avatar.className="avatar";
+avatar.textContent="🤖";
+
+const content=document.createElement("div");
+content.className="thinking";
+content.appendChild(document.createTextNode("万知 AI 正在思考"));
+
+for(let i=0;i<3;i++){
+const dot=document.createElement("span");
+content.appendChild(dot);
+}
+
+row.appendChild(avatar);
+row.appendChild(content);
+history.appendChild(row);
+history.scrollTop=history.scrollHeight;
+}
+
+async function askAI(){
+const question=document.getElementById("question").value.trim();
+const answerButton=document.getElementById("askButton");
+
+if(!question){
+alert("请先输入问题。");
+return;
+}
+if(!turnstileToken){
+alert("请先完成人机验证。");
+return;
+}
+
+answerButton.disabled=true;
+answerButton.textContent="正在思考……";
+showThinking();
+
+try{
+const response=await fetch(PROXY_URL.replace(/\/+$/,"")+"/chat",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+question:question,
+messages:messages.slice(-20),
+cfTurnstileToken:turnstileToken
+})
+});
+
+const data=await response.json();
+if(!response.ok||!data.success){
+throw new Error(data.error||"请求失败");
+}
+
+messages.push(
+{role:"user",content:question},
+{role:"assistant",content:data.answer||"AI暂时没有返回答案。"}
+);
+
+messages=messages.slice(-40);
+saveHistory();
+renderHistory();
+document.getElementById("question").value="";
+
+}catch(error){
+alert("连接失败："+error.message);
+}finally{
+const thinking=document.getElementById("thinking");
+if(thinking)thinking.remove();
+
+answerButton.disabled=false;
+answerButton.textContent="发送问题";
+turnstileToken="";
+
+if(window.turnstile){
+window.turnstile.reset();
+}
+}
+}
+
+document.getElementById("question").addEventListener("keydown",event=>{
+if(event.key==="Enter"&&!event.shiftKey){
+event.preventDefault();
+askAI();
+}
+});
+
+renderHistory();
+</script>
 </body>
 </html>
