@@ -1,10 +1,10 @@
-
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>万知 AI - 全球百科知识助手</title>
+
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 
   <style>
@@ -184,12 +184,23 @@
       animation: blink 1s infinite alternate;
     }
 
-    .thinking span:nth-child(2) { animation-delay: .2s; }
-    .thinking span:nth-child(3) { animation-delay: .4s; }
+    .thinking span:nth-child(2) {
+      animation-delay: .2s;
+    }
+
+    .thinking span:nth-child(3) {
+      animation-delay: .4s;
+    }
 
     @keyframes blink {
-      from { opacity: .3; transform: translateY(0); }
-      to { opacity: 1; transform: translateY(-4px); }
+      from {
+        opacity: .3;
+        transform: translateY(0);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(-4px);
+      }
     }
 
     .input-area {
@@ -258,7 +269,10 @@
     @media (max-width: 480px) {
       header h1 { font-size: 24px; }
       main { margin: 12px auto; }
-      #history { max-height: 55vh; padding: 12px 9px; }
+      #history {
+        max-height: 55vh;
+        padding: 12px 9px;
+      }
       .message-content { max-width: 86%; }
       .input-area { padding: 12px; }
     }
@@ -275,17 +289,23 @@
     <div class="panel">
       <div class="toolbar">
         <h2>智能百科助手</h2>
-        <button class="clear-button" onclick="clearHistory()">清空记录</button>
+        <button class="clear-button" onclick="clearHistory()">
+          清空记录
+        </button>
       </div>
 
       <div id="history"></div>
 
       <div class="input-area">
-        <textarea id="question" maxlength="1000"
-          placeholder="请输入你想了解的问题……"></textarea>
+        <textarea
+          id="question"
+          maxlength="1000"
+          placeholder="请输入你想了解的问题……"
+        ></textarea>
 
         <div class="verify">
-          <div class="cf-turnstile"
+          <div
+            class="cf-turnstile"
             data-sitekey="0x4AAAAAAGYP-Xj-KyWZJ-S9"
             data-callback="onVerify"
             data-expired-callback="onVerifyExpired"
@@ -293,11 +313,16 @@
           </div>
         </div>
 
-        <button id="askButton" class="send-button" onclick="alert('按钮点击正常'); askAI()">
+        <button
+          id="askButton"
+          class="send-button"
+          onclick="askAI()">
           发送问题
         </button>
 
-        <p class="tip">聊天记录保存在当前手机浏览器中</p>
+        <p class="tip">
+          聊天记录保存在当前手机浏览器中
+        </p>
       </div>
     </div>
   </main>
@@ -315,8 +340,10 @@
 
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
+
       if (saved) {
         const parsed = JSON.parse(saved);
+
         if (Array.isArray(parsed)) {
           messages = parsed.filter(item =>
             item &&
@@ -333,221 +360,4 @@
       try {
         localStorage.setItem(
           STORAGE_KEY,
-          JSON.stringify(messages)
-        );
-      } catch (error) {
-        console.error("聊天记录保存失败:", error);
-      }
-    }
-
-    
-function addMessage(role, content) {
-  const history = document.getElementById("history");
-
-  const row = document.createElement("div");
-  row.className = "message-row " +
-    (role === "user" ? "user-row" : "assistant-row");
-
-  const avatar = document.createElement("div");
-  avatar.className = "avatar";
-  avatar.textContent = role === "user" ? "👤" : "🤖";
-
-  const wrapper = document.createElement("div");
-  wrapper.className = "message-content";
-
-  const label = document.createElement("div");
-  label.className = "message-label";
-  label.textContent = role === "user" ? "你" : "万知 AI";
-
-  const bubble = document.createElement("div");
-  bubble.className = "bubble";
-  bubble.textContent = content;
-
-  wrapper.appendChild(label);
-  wrapper.appendChild(bubble);
-
-  if (role === "assistant") {
-    const copy = document.createElement("button");
-    copy.className = "copy-button";
-    copy.textContent = "复制回答";
-
-    copy.onclick = async () => {
-      try {
-        await navigator.clipboard.writeText(content);
-        copy.textContent = "已复制";
-      } catch (error) {
-        copy.textContent = "复制失败";
-      }
-    };
-
-    wrapper.appendChild(copy);
-  }
-
-  row.appendChild(avatar);
-  row.appendChild(wrapper);
-  history.appendChild(row);
-}
-
-function renderHistory() {
-  const history = document.getElementById("history");
-  history.innerHTML = "";
-
-  if (messages.length === 0) {
-    const welcome = document.createElement("div");
-    welcome.className = "welcome";
-
-    const icon = document.createElement("div");
-    icon.className = "welcome-icon";
-    icon.textContent = "🌍";
-
-    const title = document.createElement("strong");
-    title.textContent = "你好！我是万知 AI";
-
-    const description = document.createElement("div");
-    description.textContent = "探索科学、历史、地理、文化与科技知识。";
-
-    welcome.appendChild(icon);
-    welcome.appendChild(title);
-    welcome.appendChild(description);
-    history.appendChild(welcome);
-    return;
-  }
-
-  messages.forEach(item => {
-    addMessage(item.role, item.content);
-  });
-
-  history.scrollTop = history.scrollHeight;
-}
-
-function onVerify(token) {
-  turnstileToken = token;
-}
-
-function onVerifyExpired() {
-  turnstileToken = "";
-}
-
-function clearHistory() {
-  if (!confirm("确定要清空全部聊天记录吗？")) {
-    return;
-  }
-
-  messages = [];
-  saveHistory();
-  renderHistory();
-}
-
-function showThinking() {
-  const history = document.getElementById("history");
-
-  const row = document.createElement("div");
-  row.id = "thinking";
-  row.className = "message-row assistant-row";
-
-  const avatar = document.createElement("div");
-  avatar.className = "avatar";
-  avatar.textContent = "🤖";
-
-  const content = document.createElement("div");
-  content.className = "thinking";
-  content.appendChild(document.createTextNode("万知 AI 正在思考"));
-
-  for (let i = 0; i < 3; i++) {
-    const dot = document.createElement("span");
-    content.appendChild(dot);
-  }
-
-  row.appendChild(avatar);
-  row.appendChild(content);
-  history.appendChild(row);
-  history.scrollTop = history.scrollHeight;
-}
-
-async function askAI() {
-  const question = document.getElementById("question").value.trim();
-  const answerButton = document.getElementById("askButton");
-
-  if (!question) {
-    alert("请先输入问题。");
-    return;
-  }
-
-  if (!turnstileToken) {
-    alert("请先完成人机验证。");
-    return;
-  }
-
-  answerButton.disabled = true;
-  answerButton.textContent = "正在思考……";
-  showThinking();
-
-  try {
-    const response = await fetch(
-      PROXY_URL.replace(/\/+$/, "") + "/chat",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          question: question,
-          messages: messages.slice(-20),
-          cfTurnstileToken: turnstileToken
-        })
-      }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok || !data.success) {
-      throw new Error(data.error || "请求失败");
-    }
-
-    messages.push(
-      { role: "user", content: question },
-      {
-        role: "assistant",
-        content: data.answer || "AI暂时没有返回答案。"
-      }
-    );
-
-    messages = messages.slice(-40);
-    saveHistory();
-    renderHistory();
-
-    document.getElementById("question").value = "";
-
-  } catch (error) {
-    alert("连接失败：" + error.message);
-
-  } finally {
-    const thinking = document.getElementById("thinking");
-    if (thinking) thinking.remove();
-
-    answerButton.disabled = false;
-    answerButton.textContent = "发送问题";
-
-    turnstileToken = "";
-
-    if (window.turnstile) {
-      window.turnstile.reset();
-    }
-  }
-}
-
-document.getElementById("question").addEventListener(
-  "keydown",
-  event => {
-    if (event.key === "Enter" && !event.shiftKey) {
-      event.preventDefault();
-      askAI();
-    }
-  }
-);
-
-renderHistory();
-</script>
-</body>
-</html>
-
+          JSON
