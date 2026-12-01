@@ -23,7 +23,7 @@
     button:disabled { opacity: 0.6; cursor: not-allowed; }
     #answer { min-height: 50px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
     .muted { color: #777; font-size: 13px; }
-    .status { margin-top: 10px; color: #5146e5; font-size: 14px; }
+    .status { margin-top: 10px; color: #5146e5; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
     footer { padding: 20px; color: #888; text-align: center; font-size: 12px; }
   </style>
 </head>
@@ -103,7 +103,7 @@
     $('askButton').disabled = true;
     guestToken = localStorage.getItem(TOKEN_KEY) || '';
 
-    // 已有游客凭证：必须先验证原账户。任何失败都不删除凭证，也不自动新建账户。
+    // 已有游客凭证：验证原账户。验证失败时保留凭证，不自动创建新账户。
     if (guestToken) {
       $('accountStatus').textContent = '正在恢复原游客账户...';
       try {
@@ -122,16 +122,18 @@
         enableAskButton();
         return;
       } catch (error) {
-        $('accountStatus').textContent = error.status === 401
-          ? '原游客凭证验证失败，已保留凭证，请联系支持处理'
-          : '暂时无法连接原游客账户，已保留原凭证';
-        $('status').textContent = error.message + '。请检查网络后重试，不要清除浏览器数据。';
+        const details = error.data ? JSON.stringify(error.data) : error.message;
+        $('accountStatus').textContent = '原游客账户连接失败，凭证已保留';
+        $('status').textContent =
+          '错误类型：' + (error.status ? 'HTTP ' + error.status : '网络或跨域错误') +
+          '\n错误详情：' + details +
+          '\n请勿清除浏览器数据，也不要重新创建游客账户。';
         $('askButton').textContent = '账户暂不可用';
         return;
       }
     }
 
-    // 只有本地从未保存过游客凭证时，才创建新游客。
+    // 仅当本地完全没有游客凭证时才创建新游客。
     $('accountStatus').textContent = '首次使用，正在创建游客账户...';
     try {
       const created = await apiRequest('/guest', { method: 'POST', body: JSON.stringify({}) });
@@ -186,7 +188,7 @@
       } else if (error.status === 429) {
         $('status').textContent = '今日 Token 额度已用完，请明天再来。';
       } else {
-        $('status').textContent = '请求失败：' + error.message;
+        $('status').textContent = '请求失败：' + (error.status ? 'HTTP ' + error.status + '：' : '') + error.message;
       }
       try { await refreshUsage(); } catch (refreshError) { console.error(refreshError); }
     } finally {
