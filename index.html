@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -6,286 +5,103 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#5146e5">
   <title>万知 AI - 全球百科知识助手</title>
-
   <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      background: #f5f6fa;
-      color: #222;
-      font-family: Arial, "Microsoft YaHei", sans-serif;
-    }
-
-    header {
-      padding: 25px 16px;
-      background: #5146e5;
-      color: white;
-      text-align: center;
-    }
-
-    header h1 {
-      margin: 0;
-      font-size: 28px;
-    }
-
-    header p {
-      margin-bottom: 0;
-      font-size: 14px;
-    }
-
-    main {
-      max-width: 760px;
-      margin: 25px auto;
-      padding: 16px;
-    }
-
-    .card {
-      padding: 20px;
-      margin-bottom: 18px;
-      background: white;
-      border-radius: 14px;
-      box-shadow: 0 3px 15px rgba(0,0,0,0.05);
-    }
-
-    .account {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .plan {
-      color: #5146e5;
-      font-weight: bold;
-    }
-
-    .usage {
-      margin-top: 15px;
-    }
-
-    .usage-bar {
-      height: 10px;
-      margin-top: 8px;
-      overflow: hidden;
-      background: #eee;
-      border-radius: 20px;
-    }
-
-    .usage-progress {
-      width: 0%;
-      height: 100%;
-      background: #5146e5;
-      transition: width 0.3s;
-    }
-
-    textarea {
-      width: 100%;
-      min-height: 120px;
-      padding: 14px;
-      border: 1px solid #ddd;
-      border-radius: 10px;
-      font-size: 16px;
-      resize: vertical;
-      outline-color: #5146e5;
-    }
-
-    button {
-      width: 100%;
-      margin-top: 14px;
-      padding: 14px;
-      border: none;
-      border-radius: 10px;
-      background: #5146e5;
-      color: white;
-      font-size: 16px;
-      cursor: pointer;
-    }
-
-    button:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    #answer {
-      min-height: 50px;
-      line-height: 1.8;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
-
-    .muted {
-      color: #777;
-      font-size: 13px;
-    }
-
-    .status {
-      margin-top: 10px;
-      color: #5146e5;
-      font-size: 14px;
-    }
-
-    footer {
-      padding: 20px;
-      color: #888;
-      text-align: center;
-      font-size: 12px;
-    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f5f6fa; color: #222; font-family: Arial, "Microsoft YaHei", sans-serif; }
+    header { padding: 25px 16px; background: #5146e5; color: white; text-align: center; }
+    header h1 { margin: 0; font-size: 28px; }
+    header p { margin-bottom: 0; font-size: 14px; }
+    main { max-width: 760px; margin: 25px auto; padding: 16px; }
+    .card { padding: 20px; margin-bottom: 18px; background: white; border-radius: 14px; box-shadow: 0 3px 15px rgba(0,0,0,0.05); }
+    .account { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .plan { color: #5146e5; font-weight: bold; }
+    .usage { margin-top: 15px; }
+    .usage-bar { height: 10px; margin-top: 8px; overflow: hidden; background: #eee; border-radius: 20px; }
+    .usage-progress { width: 0%; height: 100%; background: #5146e5; transition: width 0.3s; }
+    textarea { width: 100%; min-height: 120px; padding: 14px; border: 1px solid #ddd; border-radius: 10px; font-size: 16px; resize: vertical; outline-color: #5146e5; }
+    button { width: 100%; margin-top: 14px; padding: 14px; border: none; border-radius: 10px; background: #5146e5; color: white; font-size: 16px; cursor: pointer; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    #answer { min-height: 50px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .muted { color: #777; font-size: 13px; }
+    .status { margin-top: 10px; color: #5146e5; font-size: 14px; }
+    footer { padding: 20px; color: #888; text-align: center; font-size: 12px; }
   </style>
 </head>
-
 <body>
-
 <header>
   <h1>万知 AI</h1>
   <p>全球百科知识助手 · 让知识触手可及</p>
 </header>
-
 <main>
-
   <section class="card">
     <div class="account">
-      <div>
-        <strong>我的账户</strong>
-        <div class="muted" id="accountStatus">正在连接账户...</div>
-      </div>
+      <div><strong>我的账户</strong><div class="muted" id="accountStatus">正在连接账户...</div></div>
       <div class="plan" id="planName">免费用户</div>
     </div>
-
     <div class="usage">
       <div id="usageText">正在读取今日 Token 用量...</div>
-      <div class="usage-bar">
-        <div class="usage-progress" id="usageProgress"></div>
-      </div>
+      <div class="usage-bar"><div class="usage-progress" id="usageProgress"></div></div>
       <p class="muted">每日北京时间 00:00 重置</p>
     </div>
   </section>
-
   <section class="card">
     <h2>向万知 AI 提问</h2>
-
-    <textarea
-      id="question"
-      maxlength="2000"
-      placeholder="请输入你想了解的问题..."
-    ></textarea>
-
-    <button id="askButton" onclick="askAI()" disabled>
-      正在准备账户...
-    </button>
-
+    <textarea id="question" maxlength="2000" placeholder="请输入你想了解的问题..."></textarea>
+    <button id="askButton" onclick="askAI()" disabled>正在准备账户...</button>
     <div class="status" id="status"></div>
   </section>
-
-  <section class="card">
-    <h2>AI 回答</h2>
-    <div id="answer">欢迎使用万知 AI！</div>
-  </section>
-
+  <section class="card"><h2>AI 回答</h2><div id="answer">欢迎使用万知 AI！</div></section>
 </main>
-
-<footer>
-  万知 AI · 全球百科知识助手
-</footer>
-
+<footer>万知 AI · 全球百科知识助手</footer>
 <script>
-  const API_BASE =
-    'https://wanzhi-ai-proxy-mvdyupcjvw.cn-beijing.fcapp.run';
-
+  const API_BASE = 'https://wanzhi-ai-proxy-mvdyupcjvw.cn-beijing.fcapp.run';
   const TOKEN_KEY = 'wanzhi_guest_token';
-
   let guestToken = '';
   let dailyLimit = 20000;
-
   const $ = id => document.getElementById(id);
 
   async function apiRequest(path, options = {}) {
-    const headers = {
-      'Content-Type': 'application/json',
-      ...(options.headers || {})
-    };
-
-    if (guestToken) {
-      headers.Authorization = 'Bearer ' + guestToken;
-    }
-
-    const response = await fetch(API_BASE + path, {
-      ...options,
-      headers
-    });
-
+    const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+    if (guestToken) headers.Authorization = 'Bearer ' + guestToken;
+    const response = await fetch(API_BASE + path, { ...options, headers });
     const data = await response.json();
-
     if (!response.ok) {
-      const error = new Error(
-        data.message || '请求失败'
-      );
+      const error = new Error(data.message || '请求失败');
       error.status = response.status;
       error.data = data;
       throw error;
     }
-
     return data;
   }
 
   async function initializeGuest() {
     $('askButton').disabled = true;
-
     try {
       guestToken = localStorage.getItem(TOKEN_KEY) || '';
-
       if (guestToken) {
         try {
           const data = await apiRequest('/guest/me');
-
-          // 已修复：安全读取 user 对象
-          dailyLimit = data.user?.daily_token_limit || 20000;
-
-          $('accountStatus').textContent =
-            '游客账户已登录';
-
+          dailyLimit = Number(data.user?.daily_token_limit || 20000);
+          $('accountStatus').textContent = '游客账户已登录';
           await refreshUsage();
           enableAskButton();
           return;
-
         } catch (error) {
           localStorage.removeItem(TOKEN_KEY);
           guestToken = '';
         }
       }
-
-      const created = await apiRequest('/guest', {
-        method: 'POST',
-        body: JSON.stringify({})
-      });
-
-      if (!created.token) {
-        throw new Error('服务器没有返回游客凭证');
-      }
-
+      const created = await apiRequest('/guest', { method: 'POST', body: JSON.stringify({}) });
+      if (!created.token) throw new Error('服务器没有返回游客凭证');
       guestToken = created.token;
       localStorage.setItem(TOKEN_KEY, guestToken);
-
-      // 已修复：安全读取 user 对象
-      dailyLimit =
-        created.user?.daily_token_limit || 20000;
-
-      $('accountStatus').textContent =
-        '游客账户创建成功';
-
+      dailyLimit = Number(created.user?.daily_token_limit || 20000);
+      $('accountStatus').textContent = '游客账户创建成功';
       await refreshUsage();
       enableAskButton();
-
     } catch (error) {
-      $('accountStatus').textContent =
-        '账户连接失败：' + error.message;
-
-      $('status').textContent =
-        '请刷新页面重试';
-
+      $('accountStatus').textContent = '账户连接失败：' + error.message;
+      $('status').textContent = '请刷新页面重试';
       $('askButton').textContent = '暂时无法使用';
     }
   }
@@ -295,110 +111,52 @@
     $('askButton').textContent = '提交问题';
   }
 
+  // /usage 后端字段为 totalTokens、dailyLimit、remainingTokens
   async function refreshUsage() {
     const data = await apiRequest('/usage');
-
-    dailyLimit = data.daily_limit || dailyLimit;
-
-    const used = Number(data.used || 0);
-    const remaining = Number(data.remaining || 0);
-
-    const percentage = dailyLimit > 0
-      ? Math.min(100, used / dailyLimit * 100)
-      : 0;
-
-    $('planName').textContent =
-      data.plan === 'premium'
-        ? '高级会员'
-        : data.plan === 'normal'
-          ? '普通会员'
-          : '免费用户';
-
-    $('usageText').textContent =
-      '今日已用 ' + used.toLocaleString() +
-      ' / ' + dailyLimit.toLocaleString() +
-      ' Token，剩余 ' + remaining.toLocaleString();
-
-    $('usageProgress').style.width =
-      percentage + '%';
+    dailyLimit = Number(data.dailyLimit || dailyLimit);
+    const used = Number(data.totalTokens || 0);
+    const remaining = Number(data.remainingTokens ?? Math.max(0, dailyLimit - used));
+    const percentage = dailyLimit > 0 ? Math.min(100, used / dailyLimit * 100) : 0;
+    $('planName').textContent = data.plan === 'premium' ? '高级会员' : data.plan === 'normal' ? '普通会员' : '免费用户';
+    $('usageText').textContent = '今日已用 ' + used.toLocaleString() + ' / ' + dailyLimit.toLocaleString() + ' Token，剩余 ' + remaining.toLocaleString();
+    $('usageProgress').style.width = percentage + '%';
   }
 
   async function askAI() {
     const question = $('question').value.trim();
-
-    if (!question) {
-      $('status').textContent = '请先输入问题。';
-      return;
-    }
-
+    if (!question) { $('status').textContent = '请先输入问题。'; return; }
     const button = $('askButton');
     button.disabled = true;
     button.textContent = '正在思考...';
-
     $('status').textContent = '正在请求 AI，请稍候...';
     $('answer').textContent = '';
-
     try {
-      const data = await apiRequest('/chat', {
-        method: 'POST',
-        body: JSON.stringify({
-          question
-        })
-      });
-
+      const data = await apiRequest('/chat', { method: 'POST', body: JSON.stringify({ question }) });
       $('answer').textContent = data.answer || 'AI没有返回内容';
-
       if (data.usage) {
-        const used = Number(data.usage.daily_used || 0);
-        const limit = Number(data.usage.daily_limit || dailyLimit);
-        const remaining = Number(data.usage.remaining || 0);
-
-        $('usageText').textContent =
-          '今日已用 ' + used.toLocaleString() +
-          ' / ' + limit.toLocaleString() +
-          ' Token，剩余 ' + remaining.toLocaleString();
-
-        $('usageProgress').style.width =
-          Math.min(100, used / limit * 100) + '%';
+        // /chat 后端字段为 dailyTotalTokens、dailyLimit、remainingTokens
+        const used = Number(data.usage.dailyTotalTokens || 0);
+        const limit = Number(data.usage.dailyLimit || dailyLimit);
+        const remaining = Number(data.usage.remainingTokens ?? Math.max(0, limit - used));
+        $('usageText').textContent = '今日已用 ' + used.toLocaleString() + ' / ' + limit.toLocaleString() + ' Token，剩余 ' + remaining.toLocaleString();
+        $('usageProgress').style.width = Math.min(100, used / limit * 100) + '%';
       } else {
         await refreshUsage();
       }
-
-      $('status').textContent =
-        '回答完成 · 本次消耗 ' +
-        (data.usage?.total_tokens || 0) +
-        ' Token';
-
+      $('status').textContent = '回答完成 · 本次消耗 ' + Number(data.usage?.totalTokens || 0).toLocaleString() + ' Token';
     } catch (error) {
       $('answer').textContent = '';
-
-      if (error.status === 401) {
-        $('status').textContent =
-          '游客身份已失效，请刷新页面重新登录。';
-
-      } else if (error.status === 429) {
-        $('status').textContent =
-          '今日 Token 额度已用完，请明天再来。';
-
-      } else {
-        $('status').textContent =
-          '请求失败：' + error.message;
-      }
-
-      try {
-        await refreshUsage();
-      } catch (refreshError) {
-        console.error(refreshError);
-      }
-
+      if (error.status === 401) $('status').textContent = '游客身份已失效，请刷新页面重新登录。';
+      else if (error.status === 429) $('status').textContent = '今日 Token 额度已用完，请明天再来。';
+      else $('status').textContent = '请求失败：' + error.message;
+      try { await refreshUsage(); } catch (refreshError) { console.error(refreshError); }
     } finally {
       button.disabled = false;
       button.textContent = '提交问题';
     }
   }
-
   initializeGuest();
 </script>
-
 </body>
 </html>
