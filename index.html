@@ -107,7 +107,23 @@
     if (guestToken) {
       $('accountStatus').textContent = '正在恢复原游客账户...';
       try {
-        const me = await apiRequest('/guest/me');
+        // 首次连接遇到网络波动或服务器临时错误时，自动重试原凭证。
+        let me;
+        let lastError;
+        for (let attempt = 0; attempt < 3; attempt++) {
+          try {
+            me = await apiRequest('/guest/me');
+            lastError = null;
+            break;
+          } catch (retryError) {
+            lastError = retryError;
+            const temporaryFailure = !retryError.status || retryError.status >= 500 || retryError.status === 429;
+            if (!temporaryFailure || attempt === 2) throw retryError;
+            $('accountStatus').textContent = '连接稍慢，正在自动重试（' + (attempt + 1) + '/2）...';
+            await new Promise(resolve => setTimeout(resolve, attempt === 0 ? 1000 : 2000));
+          }
+        }
+        if (lastError || !me) throw lastError || new Error('游客账户验证未成功');
         $('accountStatus').textContent = '游客账户已登录';
         if (me.plan === 'premium') $('planName').textContent = '高级会员';
         else if (me.plan === 'normal') $('planName').textContent = '普通会员';
