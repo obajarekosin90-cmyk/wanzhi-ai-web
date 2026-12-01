@@ -241,7 +241,8 @@
         try {
           const data = await apiRequest('/guest/me');
 
-          dailyLimit = data.user.daily_token_limit || 20000;
+          // 已修复：安全读取 user 对象
+          dailyLimit = data.user?.daily_token_limit || 20000;
 
           $('accountStatus').textContent =
             '游客账户已登录';
@@ -268,8 +269,9 @@
       guestToken = created.token;
       localStorage.setItem(TOKEN_KEY, guestToken);
 
+      // 已修复：安全读取 user 对象
       dailyLimit =
-        created.user.daily_token_limit || 20000;
+        created.user?.daily_token_limit || 20000;
 
       $('accountStatus').textContent =
         '游客账户创建成功';
