@@ -1,219 +1,244 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#5146e5">
-  <title>万知 AI - 全球百科知识助手</title>
-  <style>
-    * { box-sizing: border-box; }
-    body { margin: 0; background: #f5f6fa; color: #222; font-family: Arial, "Microsoft YaHei", sans-serif; }
-    header { padding: 25px 16px; background: #5146e5; color: white; text-align: center; }
-    header h1 { margin: 0; font-size: 28px; }
-    header p { margin-bottom: 0; font-size: 14px; }
-    main { max-width: 760px; margin: 25px auto; padding: 16px; }
-    .card { padding: 20px; margin-bottom: 18px; background: white; border-radius: 14px; box-shadow: 0 3px 15px rgba(0,0,0,0.05); }
-    .account { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
-    .plan { color: #5146e5; font-weight: bold; }
-    .usage { margin-top: 15px; }
-    .usage-bar { height: 10px; margin-top: 8px; overflow: hidden; background: #eee; border-radius: 20px; }
-    .usage-progress { width: 0%; height: 100%; background: #5146e5; transition: width 0.3s; }
-    textarea { width: 100%; min-height: 120px; padding: 14px; border: 1px solid #ddd; border-radius: 10px; font-size: 16px; resize: vertical; outline-color: #5146e5; }
-    button { width: 100%; margin-top: 14px; padding: 14px; border: none; border-radius: 10px; background: #5146e5; color: white; font-size: 16px; cursor: pointer; }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
-    #answer { min-height: 50px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
-    .muted { color: #777; font-size: 13px; }
-    .status { margin-top: 10px; color: #5146e5; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
-    footer { padding: 20px; color: #888; text-align: center; font-size: 12px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#5146e5">
+<title>万知 AI - 全球百科知识助手</title>
+<style>
+:root{--primary:#5146e5;--primary-dark:#4035c8;--bg:#f5f6fb;--card:#fff;--text:#202235;--muted:#777b91;--border:#e8e9f1;--danger:#d83d50;--success:#16845c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+button,textarea{font:inherit}button{cursor:pointer}.topbar{height:64px;padding:0 18px;background:var(--card);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.logo{font-size:19px;font-weight:800;color:var(--primary)}.top-actions{display:flex;gap:8px;align-items:center}.small-btn,.secondary-btn{border:1px solid var(--border);background:var(--card);color:var(--text);padding:8px 11px;border-radius:10px}
+.container{max-width:1050px;margin:20px auto;padding:0 14px 30px}.account-card,.sidebar,.chat-card{background:var(--card);border:1px solid var(--border);border-radius:16px}.account-card{padding:16px;margin-bottom:16px}.account-top,.usage-info,.chat-header{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.account-title{font-weight:750;font-size:16px}.account-id{color:var(--muted);font-size:12px;margin-top:5px;word-break:break-all}.plan{background:#eeecff;color:var(--primary);padding:6px 11px;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap}
+.usage-info{margin-top:17px;font-size:13px}.usage-bar{height:9px;background:#ececf4;border-radius:20px;overflow:hidden;margin-top:9px}.usage-fill{height:100%;width:0;background:var(--primary);transition:width .3s}.usage-sub{margin-top:9px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:5px}
+.main-grid{display:grid;grid-template-columns:245px minmax(0,1fr);gap:16px}.sidebar{padding:15px;height:fit-content}.section-title{font-size:14px;font-weight:750;margin-bottom:12px}.primary-btn{width:100%;border:0;background:var(--primary);color:#fff;padding:12px;border-radius:11px;font-weight:700}.primary-btn:hover{background:var(--primary-dark)}.secondary-btn{width:100%;padding:11px;margin-top:9px}
+.history-list{margin-top:15px;display:flex;flex-direction:column;gap:7px}.history-item{padding:10px;border-radius:9px;background:var(--bg);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.history-item.active{background:#eeecff;color:var(--primary)}
+.chat-card{min-height:620px;display:flex;flex-direction:column;overflow:hidden}.chat-header{padding:15px 17px;border-bottom:1px solid var(--border)}.chat-header strong{font-size:15px}.chat-status{font-size:12px;color:var(--muted)}
+.messages{padding:18px;flex:1;min-height:350px;max-height:620px;overflow-y:auto}.welcome{text-align:center;padding:55px 15px}.welcome-icon{font-size:42px}.welcome h2{font-size:22px;margin:12px 0 8px}.welcome p{color:var(--muted);font-size:14px;line-height:1.7}
+.message{margin:0 0 20px;max-width:92%}.message.user{margin-left:auto}.message-label{font-size:12px;color:var(--muted);margin-bottom:6px}.bubble{padding:12px 14px;border-radius:13px;line-height:1.75;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}.user .bubble{background:var(--primary);color:#fff;border-bottom-right-radius:4px}.assistant .bubble{background:#f1f1f8;color:var(--text);border-bottom-left-radius:4px}
+.message-tools{display:flex;gap:8px;margin-top:7px}.tool-btn{border:0;background:transparent;color:var(--muted);font-size:12px;padding:4px 2px}.typing{color:var(--muted);font-size:13px;padding:12px}
+.input-area{border-top:1px solid var(--border);padding:14px}.input-wrap{display:flex;gap:9px;align-items:flex-end}#question{width:100%;min-height:48px;max-height:140px;resize:vertical;border:1px solid var(--border);background:var(--bg);border-radius:12px;padding:12px;outline:none;color:var(--text)}#question:focus{border-color:var(--primary)}
+#sendBtn{min-width:76px;height:48px;border:0;background:var(--primary);color:#fff;border-radius:11px;font-weight:700}#sendBtn:disabled{opacity:.55;cursor:not-allowed}.input-hint{font-size:11px;color:var(--muted);margin-top:9px;line-height:1.5}
+.notice{padding:10px 12px;border-radius:10px;font-size:13px;margin-bottom:12px;display:none;line-height:1.6}.notice.error{display:block;background:#fff0f1;color:var(--danger)}.notice.success{display:block;background:#eaf8f1;color:var(--success)}
+.member-card{margin-top:15px;border:1px solid var(--border);border-radius:12px;padding:12px}.member-card p{color:var(--muted);font-size:12px;line-height:1.6}.member-options{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.member-option{border:1px solid var(--border);border-radius:10px;padding:10px 6px;text-align:center;font-size:12px}.member-option strong{display:block;color:var(--primary);margin-bottom:5px}
+.ad-placeholder{border:1px dashed #c9c7e9;border-radius:12px;background:#faf9ff;color:#8885ad;padding:14px;text-align:center;font-size:12px;margin-top:15px}.footer{text-align:center;color:var(--muted);font-size:11px;padding:20px 5px}
+.modal{position:fixed;inset:0;z-index:30;background:rgba(20,20,35,.45);display:none;align-items:center;justify-content:center;padding:18px}.modal.show{display:flex}.modal-card{width:100%;max-width:390px;background:var(--card);border-radius:16px;padding:20px}.modal-card h3{margin-top:0}.modal-card p{font-size:13px;line-height:1.7;color:var(--muted)}.modal-close{float:right;border:0;background:transparent;font-size:20px}
+body.dark{--bg:#151624;--card:#202133;--text:#f0f0f6;--muted:#a3a5b8;--border:#34354b}body.dark .assistant .bubble,body.dark .history-item,body.dark #question{background:#2b2c40;color:var(--text)}body.dark .plan{background:#343052}body.dark .ad-placeholder{background:#24243a}
+@media(max-width:720px){.main-grid{grid-template-columns:1fr}.sidebar{order:2}.chat-card{order:1;min-height:560px}.messages{max-height:58vh}.container{margin-top:12px}}
+</style>
 </head>
 <body>
-<header>
-  <h1>万知 AI</h1>
-  <p>全球百科知识助手 · 让知识触手可及</p>
-</header>
-<main>
-  <section class="card">
-    <div class="account">
-      <div><strong>我的账户</strong><div class="muted" id="accountStatus">正在连接账户...</div></div>
-      <div class="plan" id="planName">免费用户</div>
-    </div>
-    <div class="usage">
-      <div id="usageText">正在读取今日 Token 用量...</div>
-      <div class="usage-bar"><div class="usage-progress" id="usageProgress"></div></div>
-      <p class="muted">每日北京时间 00:00 重置</p>
-    </div>
-  </section>
-  <section class="card">
-    <h2>向万知 AI 提问</h2>
-    <textarea id="question" maxlength="2000" placeholder="请输入你想了解的问题..."></textarea>
-    <button id="askButton" onclick="askAI()" disabled>正在准备账户...</button>
-    <div class="status" id="status"></div>
-  </section>
-  <section class="card"><h2>AI 回答</h2><div id="answer">欢迎使用万知 AI！</div></section>
-</main>
-<footer>万知 AI · 全球百科知识助手</footer>
+<header class="topbar"><div class="logo">🌐 万知 AI</div><div class="top-actions"><button class="small-btn" id="themeBtn">深色</button><button class="small-btn" id="accountBtn">账户</button></div></header>
+<main class="container">
+<div id="notice" class="notice"></div>
+<section class="account-card"><div class="account-top"><div><div class="account-title">我的账户</div><div class="account-id" id="accountId">正在连接账户……</div></div><span class="plan" id="planLabel">读取中</span></div>
+<div class="usage-info"><span>今日 Token 使用量</span><strong id="usageText">-- / --</strong></div><div class="usage-bar"><div class="usage-fill" id="usageFill"></div></div>
+<div class="usage-sub"><span id="remainingText">剩余额度：读取中</span><span>北京时间每日 00:00 重置</span></div></section>
+<div class="main-grid"><aside class="sidebar"><div class="section-title">功能中心</div>
+<button class="primary-btn" id="newChatBtn">＋ 新建对话</button><button class="secondary-btn" id="refreshBtn">刷新账户信息</button>
+<div class="section-title" style="margin-top:22px">本地聊天记录</div><div class="history-list" id="historyList"></div>
+<div class="member-card"><strong>升级会员</strong><p>普通会员：每日 200,000 Token<br>高级会员：每日 1,000,000 Token<br>会员免广告功能预留</p>
+<div class="member-options"><div class="member-option"><strong>普通会员</strong>200,000 Token/日<button class="secondary-btn" onclick="createOrder('normal')">创建订单</button></div><div class="member-option"><strong>高级会员</strong>1,000,000 Token/日<button class="secondary-btn" onclick="createOrder('premium')">创建订单</button></div></div></div>
+<div class="ad-placeholder">广告展示区域（广告平台尚未接入）</div></aside>
+<section class="chat-card"><div class="chat-header"><strong>全球百科知识助手</strong><span class="chat-status" id="chatStatus">准备就绪</span></div>
+<div class="messages" id="messages"></div><div class="input-area"><div class="input-wrap"><textarea id="question" placeholder="输入你想了解的问题……" maxlength="2000"></textarea><button id="sendBtn">发送</button></div><div class="input-hint">每次回答按实际 Token 用量统计。请勿输入密码、支付凭证等敏感信息。</div></div></section></div>
+<div class="footer">万知 AI · 全球百科知识助手</div></main>
+<div class="modal" id="accountModal"><div class="modal-card"><button class="modal-close" onclick="closeAccountModal()">×</button><h3>账户信息</h3><p id="accountDetails">正在读取账户信息……</p><button class="primary-btn" onclick="refreshAccount()">重新读取账户</button></div></div>
+
 <script>
-  const API_BASE = 'https://wanzhi-ai-proxy-mvdyupcjvw.cn-beijing.fcapp.run';
-  const TOKEN_KEY = 'wanzhi_guest_token';
-  let guestToken = '';
-  let dailyLimit = 20000;
-  let accountReady = false;
-  const $ = id => document.getElementById(id);
+'use strict';
+const API_BASE = 'https://wanzhi-ai-proxy-mvdyupcjvw.cn-beijing.fcapp.run';
+const TOKEN_KEY = 'wanzhi_guest_token';
+const HISTORY_KEY = 'wanzhi_local_conversations';
+let guestToken = localStorage.getItem(TOKEN_KEY) || '';
+let accountData = null, usageData = null, currentConversation = null;
+let currentServerConversationId = null, isSending = false, lastQuestion = '';
+let conversations = loadLocalConversations();
+const $ = id => document.getElementById(id);
 
-  async function apiRequest(path, options = {}) {
-    const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
-    if (guestToken) headers.Authorization = 'Bearer ' + guestToken;
-    const response = await fetch(API_BASE + path, { ...options, headers });
-    let data;
-    try { data = await response.json(); }
-    catch (_) { throw new Error('服务器返回内容无法读取，请稍后重试'); }
-    if (!response.ok) {
-      const error = new Error(data.message || '请求失败');
-      error.status = response.status;
-      error.data = data;
-      throw error;
-    }
-    return data;
-  }
+function showNotice(message, type='error') {
+  const box=$('notice'); box.className='notice '+type; box.textContent=message;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function hideNotice(){ $('notice').className='notice'; $('notice').textContent=''; }
+function setStatus(text){ $('chatStatus').textContent=text; }
 
-  function showUsage(data) {
-    dailyLimit = Number(data.dailyLimit || dailyLimit);
-    const used = Number(data.totalTokens ?? data.total_tokens ?? data.used ?? 0);
-    const remaining = Number(data.remainingTokens ?? data.remaining ?? Math.max(0, dailyLimit - used));
-    const percentage = dailyLimit > 0 ? Math.min(100, used / dailyLimit * 100) : 0;
-    $('planName').textContent = data.plan === 'premium' ? '高级会员' : data.plan === 'normal' ? '普通会员' : '免费用户';
-    $('usageText').textContent = '今日已用 ' + used.toLocaleString() + ' / ' + dailyLimit.toLocaleString() + ' Token，剩余 ' + remaining.toLocaleString();
-    $('usageProgress').style.width = percentage + '%';
-  }
-
-  async function refreshUsage() {
-    const data = await apiRequest('/usage');
-    showUsage(data);
-    return data;
-  }
-
-  function enableAskButton() {
-    accountReady = true;
-    $('askButton').disabled = false;
-    $('askButton').textContent = '提交问题';
-  }
-
-  async function initializeGuest() {
-    $('askButton').disabled = true;
-    guestToken = localStorage.getItem(TOKEN_KEY) || '';
-
-    // 已有游客凭证：验证原账户。验证失败时保留凭证，不自动创建新账户。
-    if (guestToken) {
-      $('accountStatus').textContent = '正在恢复原游客账户...';
-      try {
-        // 首次连接遇到网络波动或服务器临时错误时，自动重试原凭证。
-        let me;
-        let lastError;
-        for (let attempt = 0; attempt < 3; attempt++) {
-          try {
-            me = await apiRequest('/guest/me');
-            lastError = null;
-            break;
-          } catch (retryError) {
-            lastError = retryError;
-            const temporaryFailure = !retryError.status || retryError.status >= 500 || retryError.status === 429;
-            if (!temporaryFailure || attempt === 2) throw retryError;
-            $('accountStatus').textContent = '连接稍慢，正在自动重试（' + (attempt + 1) + '/2）...';
-            await new Promise(resolve => setTimeout(resolve, attempt === 0 ? 1000 : 2000));
-          }
-        }
-        if (lastError || !me) throw lastError || new Error('游客账户验证未成功');
-        $('accountStatus').textContent = '游客账户已登录';
-        if (me.plan === 'premium') $('planName').textContent = '高级会员';
-        else if (me.plan === 'normal') $('planName').textContent = '普通会员';
-        else $('planName').textContent = '免费用户';
-        try {
-          await refreshUsage();
-          $('status').textContent = '';
-        } catch (usageError) {
-          $('usageText').textContent = '用量暂时读取失败，请稍后重试；原游客账户已保留。';
-          $('status').textContent = usageError.message;
-        }
-        enableAskButton();
-        return;
-      } catch (error) {
-        const details = error.data ? JSON.stringify(error.data) : error.message;
-        $('accountStatus').textContent = '原游客账户连接失败，凭证已保留';
-        $('status').textContent =
-          '错误类型：' + (error.status ? 'HTTP ' + error.status : '网络或跨域错误') +
-          '\n错误详情：' + details +
-          '\n请勿清除浏览器数据，也不要重新创建游客账户。';
-        $('askButton').textContent = '账户暂不可用';
-        return;
-      }
-    }
-
-    // 仅当本地完全没有游客凭证时才创建新游客。
-    $('accountStatus').textContent = '首次使用，正在创建游客账户...';
-    try {
-      const created = await apiRequest('/guest', { method: 'POST', body: JSON.stringify({}) });
-      if (!created.token) throw new Error('服务器没有返回游客凭证');
-      guestToken = created.token;
-      localStorage.setItem(TOKEN_KEY, guestToken);
-      $('accountStatus').textContent = '游客账户创建成功';
-      try { await refreshUsage(); }
-      catch (usageError) {
-        $('usageText').textContent = '账户已创建，但用量暂时读取失败；刷新后会继续使用此游客账户。';
-      }
-      enableAskButton();
-    } catch (error) {
-      $('accountStatus').textContent = '账户创建失败：' + error.message;
-      $('status').textContent = '请检查网络后重试';
-      $('askButton').textContent = '暂时无法使用';
+async function apiRequest(path, options={}) {
+  const headers={'Content-Type':'application/json',...(options.headers||{})};
+  if(guestToken) headers.Authorization='Bearer '+guestToken;
+  const response=await fetch(API_BASE+path,{...options,headers});
+  const text=await response.text(); let data;
+  try{data=text?JSON.parse(text):{};}catch(e){throw new Error('服务器返回了无法识别的数据，请检查代理和后端响应。');}
+  if(!response.ok){const err=new Error(data.message||`请求失败：HTTP ${response.status}`);err.status=response.status;err.data=data;throw err;}
+  return data;
+}
+async function initializeAccount(){
+  hideNotice();
+  if(guestToken){
+    try{await refreshAccount();return;}
+    catch(e){
+      console.error('原账户连接失败:',e);
+      showNotice((e.status===401||e.status===403)
+        ?'原游客凭证仍保存在本机，但服务器暂时无法验证它。请保留凭证，不要清除浏览器数据或重新创建账户。'
+        :'暂时无法连接原账户，请检查网络、代理和后端服务。原凭证已保留。');
+      $('accountId').textContent='原账户连接暂时失败';$('planLabel').textContent='待连接';return;
     }
   }
-
-  async function askAI() {
-    if (!accountReady || !guestToken) {
-      $('status').textContent = '游客账户尚未验证成功，请稍后重试。';
-      return;
+  try{
+    const data=await apiRequest('/guest',{method:'POST',body:'{}'});
+    if(!data.success||!data.token)throw new Error('服务器没有返回有效游客凭证。');
+    guestToken=data.token;localStorage.setItem(TOKEN_KEY,guestToken);
+    await refreshAccount();
+  }catch(e){console.error('创建游客失败:',e);showNotice('创建游客失败：'+e.message);}
+}
+async function refreshAccount(){
+  const data=await apiRequest('/guest/me',{method:'GET'});
+  if(!data.success||!data.user)throw new Error('账户信息格式异常。');
+  accountData=data.user;usageData=data.usage||null;renderAccount();return data;
+}
+function formatNumber(v){return Number(v||0).toLocaleString('en-US');}
+function planName(p){return p==='premium'?'高级会员':p==='normal'?'普通会员':'免费用户';}
+function renderAccount(){
+  if(!accountData)return;
+  $('accountId').textContent='账户 ID：'+accountData.user_id;
+  $('planLabel').textContent=planName(accountData.plan);
+  if(!usageData)return;
+  const used=Number(usageData.total_tokens||0),limit=Number(usageData.daily_token_limit||0),remaining=Number(usageData.remaining_tokens||0);
+  $('usageText').textContent=formatNumber(used)+' / '+formatNumber(limit);
+  $('usageFill').style.width=(limit>0?Math.min(100,used/limit*100):0)+'%';
+  $('remainingText').textContent='剩余额度：'+formatNumber(remaining)+' Token';
+  $('accountDetails').textContent='账户：'+accountData.user_id+'；身份：'+planName(accountData.plan)+'；今日已用：'+formatNumber(used)+' Token；剩余：'+formatNumber(remaining)+' Token。';
+}
+function loadLocalConversations(){
+  try{const v=JSON.parse(localStorage.getItem(HISTORY_KEY)||'[]');return Array.isArray(v)?v:[];}catch(e){return[];}
+}
+function saveLocalConversations(){try{localStorage.setItem(HISTORY_KEY,JSON.stringify(conversations));}catch(e){console.warn('本地聊天记录保存失败:',e);}}
+function createLocalConversation(){
+  const c={id:'local_'+crypto.randomUUID(),serverId:null,title:'新对话',messages:[],createdAt:new Date().toISOString(),serverPromise:null};
+  conversations.unshift(c);currentConversation=c;currentServerConversationId=null;
+  saveLocalConversations();renderHistory();renderMessages();
+  c.serverPromise=createServerConversation(c);
+  return c;
+}
+async function createServerConversation(c){
+  if(!guestToken)return null;
+  try{
+    const data=await apiRequest('/conversations',{method:'POST',body:'{}'});
+    if(data.success&&data.conversation&&data.conversation.conversation_id){
+      c.serverId=data.conversation.conversation_id;saveLocalConversations();
+      if(currentConversation===c)currentServerConversationId=c.serverId;
+      return c.serverId;
     }
-    const question = $('question').value.trim();
-    if (!question) { $('status').textContent = '请先输入问题。'; return; }
-    const button = $('askButton');
-    button.disabled = true;
-    button.textContent = '正在思考...';
-    $('status').textContent = '正在请求 AI，请稍候...';
-    $('answer').textContent = '';
-    try {
-      const data = await apiRequest('/chat', { method: 'POST', body: JSON.stringify({ question }) });
-      $('answer').textContent = data.answer || 'AI没有返回内容';
-      if (data.usage) {
-        const usage = data.usage;
-        showUsage({
-          plan: usage.plan,
-          totalTokens: usage.dailyTotalTokens ?? usage.totalTokens,
-          dailyLimit: usage.dailyLimit || dailyLimit,
-          remainingTokens: usage.remainingTokens
-        });
-        $('status').textContent = '回答完成 · 本次消耗 ' + Number(usage.totalTokens || 0).toLocaleString() + ' Token';
-      } else {
-        await refreshUsage();
-        $('status').textContent = '回答完成';
-      }
-    } catch (error) {
-      if (error.status === 401) {
-        accountReady = false;
-        $('status').textContent = '游客凭证验证失败。原凭证已保留，请勿清除网站数据。';
-      } else if (error.status === 429) {
-        $('status').textContent = '今日 Token 额度已用完，请明天再来。';
-      } else {
-        $('status').textContent = '请求失败：' + (error.status ? 'HTTP ' + error.status + '：' : '') + error.message;
-      }
-      try { await refreshUsage(); } catch (refreshError) { console.error(refreshError); }
-    } finally {
-      button.disabled = !accountReady;
-      button.textContent = accountReady ? '提交问题' : '账户暂不可用';
-    }
+  }catch(e){console.info('服务器历史功能暂不可用，继续本地问答。',e.message);}
+  return null;
+}
+async function ensureServerConversation(c){
+  if(!c)return null;
+  if(c.serverId)return c.serverId;
+  // 页面初始化时游客账户可能尚未连接；首次提问时再补建服务器会话。
+  if(guestToken){
+    c.serverPromise=createServerConversation(c);
+    await c.serverPromise;
   }
+  return c.serverId||null;
+}
+function renderHistory(){
+  const list=$('historyList');list.innerHTML='';
+  if(!conversations.length){const e=document.createElement('div');e.className='chat-status';e.textContent='暂无本地记录';list.appendChild(e);return;}
+  conversations.slice(0,30).forEach(c=>{
+    const item=document.createElement('div');item.className='history-item'+(currentConversation&&currentConversation.id===c.id?' active':'');
+    item.textContent=c.title||'新对话';item.addEventListener('click',()=>{currentConversation=c;currentServerConversationId=c.serverId||null;renderHistory();renderMessages();});list.appendChild(item);
+  });
+}
+function updateConversationTitle(c){
+  const first=c.messages.find(m=>m.role==='user');if(first)c.title=first.content.slice(0,22);
+  saveLocalConversations();renderHistory();
+}
+function addMessage(role,content,save=true){
+  if(!currentConversation)createLocalConversation();
+  const m={role,content:String(content),createdAt:new Date().toISOString()};
+  currentConversation.messages.push(m);
+  if(save){saveLocalConversations();updateConversationTitle(currentConversation);}
+  renderMessages();return m;
+}
+function renderMessages(){
+  const box=$('messages');box.innerHTML='';
+  if(!currentConversation||!currentConversation.messages.length){
+    const w=document.createElement('div');w.className='welcome';
+    w.innerHTML='<div class="welcome-icon">🌍</div><h2>你好，欢迎使用万知 AI</h2><p>探索科学、历史、文化、技术与世界知识。<br>你可以使用中文、英文、日文等语言提问。</p>';
+    box.appendChild(w);return;
+  }
+  currentConversation.messages.forEach((m,i)=>{
+    const wrap=document.createElement('div');wrap.className='message '+(m.role==='user'?'user':'assistant');
+    const label=document.createElement('div');label.className='message-label';label.textContent=m.role==='user'?'你':'万知 AI';
+    const bubble=document.createElement('div');bubble.className='bubble';bubble.textContent=m.content;wrap.append(label,bubble);
+    if(m.role==='assistant'){
+      const tools=document.createElement('div');tools.className='message-tools';
+      const copy=document.createElement('button');copy.className='tool-btn';copy.textContent='复制回答';copy.addEventListener('click',()=>copyText(m.content));tools.appendChild(copy);
+      if(i===currentConversation.messages.length-1){const regen=document.createElement('button');regen.className='tool-btn';regen.textContent='重新生成';regen.addEventListener('click',regenerateLast);tools.appendChild(regen);}
+      wrap.appendChild(tools);
+    }
+    box.appendChild(wrap);
+  });
+  box.scrollTop=box.scrollHeight;
+}
+async function askAI(question,isRegeneration=false){
+  if(isSending)return;question=String(question||'').trim();
+  if(!question){showNotice('请先输入问题。');return;}
+  if(question.length>2000){showNotice('问题不能超过 2000 个字符。');return;}
+  if(!guestToken){showNotice('当前没有可用的游客凭证，请先连接账户。');return;}
+  hideNotice();if(!currentConversation)createLocalConversation();
+  const targetConversation=currentConversation;
+  if(!isRegeneration)addMessage('user',question);
+  lastQuestion=question;isSending=true;$('sendBtn').disabled=true;$('sendBtn').textContent='思考中';setStatus('正在思考……');
+  const typing=document.createElement('div');typing.className='typing';typing.textContent='万知 AI 正在整理答案……';$('messages').appendChild(typing);
+  try{
+    // 先等待服务器会话创建；失败时回退到普通单轮问答，不发送伪造的 conversation_id。
+    const serverId=await ensureServerConversation(targetConversation);
+    const payload={question};if(serverId)payload.conversation_id=serverId;
+    const data=await apiRequest('/chat',{method:'POST',body:JSON.stringify(payload)});
+    typing.remove();if(!data.success||!data.answer)throw new Error(data.message||'AI 没有返回有效答案。');
+    if(currentConversation===targetConversation)addMessage('assistant',data.answer);
+    else {targetConversation.messages.push({role:'assistant',content:data.answer,createdAt:new Date().toISOString()});saveLocalConversations();}
+    if(data.usage){
+      usageData={...(usageData||{}),total_tokens:data.usage.today_total_tokens??(usageData||{}).total_tokens,daily_token_limit:data.usage.daily_token_limit??(usageData||{}).daily_token_limit,remaining_tokens:data.usage.remaining_tokens??(usageData||{}).remaining_tokens};
+      renderAccount();
+    }else await refreshAccount();
+    setStatus('回答完成');
+  }catch(e){
+    typing.remove();console.error('AI 请求失败:',e);
+    if(e.data&&e.data.usage){usageData=e.data.usage;renderAccount();}
+    showNotice(e.message||'请求失败，请稍后重试。');setStatus('请求失败');
+  }finally{isSending=false;$('sendBtn').disabled=false;$('sendBtn').textContent='发送';}
+}
+async function regenerateLast(){
+  if(!lastQuestion){showNotice('暂时没有可以重新生成的问题。');return;}
+  if(currentConversation){const a=currentConversation.messages;if(a.length&&a[a.length-1].role==='assistant')a.pop();saveLocalConversations();renderMessages();}
+  await askAI(lastQuestion,true);
+}
+async function copyText(text){
+  try{await navigator.clipboard.writeText(text);showNotice('回答已复制。','success');}
+  catch(e){const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();try{document.execCommand('copy');showNotice('回答已复制。','success');}catch(x){showNotice('复制失败，请手动选择文字。');}t.remove();}
+}
+async function createOrder(plan){
+  if(!guestToken){showNotice('请先连接账户。');return;}
+  try{const d=await apiRequest('/orders',{method:'POST',body:JSON.stringify({plan})});if(d.success&&d.order)showNotice('订单已创建：'+d.order.order_id+'。当前状态：待支付。真实支付尚未接入。','success');}
+  catch(e){showNotice('订单创建失败：'+e.message);}
+}
+function openAccountModal(){$('accountModal').classList.add('show');if(accountData)renderAccount();}
+function closeAccountModal(){$('accountModal').classList.remove('show');}
 
-  initializeGuest();
+$('sendBtn').addEventListener('click',()=>{const q=$('question').value.trim();if(!q){showNotice('请先输入问题。');return;}$('question').value='';askAI(q);});
+$('question').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('sendBtn').click();}});
+$('newChatBtn').addEventListener('click',()=>{createLocalConversation();hideNotice();setStatus('新对话');});
+$('refreshBtn').addEventListener('click',async()=>{try{await refreshAccount();showNotice('账户信息已刷新。','success');}catch(e){showNotice('账户刷新失败：'+e.message+'。原凭证没有删除。');}});
+$('accountBtn').addEventListener('click',openAccountModal);
+$('themeBtn').addEventListener('click',()=>{document.body.classList.toggle('dark');const dark=document.body.classList.contains('dark');$('themeBtn').textContent=dark?'浅色':'深色';localStorage.setItem('wanzhi_theme',dark?'dark':'light');});
+if(localStorage.getItem('wanzhi_theme')==='dark'){document.body.classList.add('dark');$('themeBtn').textContent='浅色';}
+if(conversations.length){currentConversation=conversations[0];currentServerConversationId=currentConversation.serverId||null;}else createLocalConversation();
+renderHistory();renderMessages();initializeAccount();
 </script>
 </body>
 </html>
